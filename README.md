@@ -10,7 +10,7 @@ Edge Cases: Rejects purchase quantities exceeding available stock or <=0 and ded
 gcc billing.c -o billing
 ./billing
 
-## Sample input and output
+## Sample input and output:
 Input: (1 = add product, 3 = add to cart, 5 = checkout):
 
 1
