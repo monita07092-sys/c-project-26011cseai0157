@@ -1,0 +1,240 @@
+#include <stdio.h>
+#include <string.h>
+struct Product
+{
+    int code;
+    char name[35];
+    float unitPrice;
+    int stockQty;
+};
+
+struct CartItem
+{
+    int code;
+    char name[35];
+    int qty;
+    float lineTotal;
+};
+
+int main()
+{
+    struct Product catalog[50];
+    struct CartItem cart[50];
+    int productCount = 0;
+    int cartCount = 0;
+    int choice, code, qty, stock, i, p, inCart;
+    float price, subtotal, discount, tax, total;
+    char name[35];
+    char confirm;
+
+    do
+    {
+        printf("\n===== SUPERMARKET BILLING =====\n");
+        printf("1. Add product to catalog\n");
+        printf("2. Show products\n");
+        printf("3. Add item to cart\n");
+        printf("4. View cart\n");
+        printf("5. Checkout\n");
+        printf("6. Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice)
+        {
+            case 1:
+                if (productCount == 50)
+                {
+                    printf("Catalog is full.\n");
+                    break;
+                }
+                printf("Enter product code: ");
+                scanf("%d", &code);
+                if (code <= 0)
+                {
+                    printf("Invalid code! Must be greater than 0.\n");
+                    break;
+                }
+                p = -1;
+                for (i = 0; i < productCount; i++)
+                {
+                    if (catalog[i].code == code)
+                    {
+                        p = i;
+                    }
+                }
+                if (p != -1)
+                {
+                    printf("Code already exists.\n");
+                    break;
+                }
+                printf("Enter product name (no spaces, use _): ");
+                scanf("%s", name);
+                printf("Enter unit price: ");
+                scanf("%f", &price);
+                if (price <= 0)
+                {
+                    printf("Invalid price! Must be greater than 0.\n");
+                    break;
+                }
+                printf("Enter stock quantity: ");
+                scanf("%d", &stock);
+                if (stock < 0)
+                {
+                    printf("Invalid stock! Cannot be negative.\n");
+                    break;
+                }
+                catalog[productCount].code = code;
+                strcpy(catalog[productCount].name, name);
+                catalog[productCount].unitPrice = price;
+                catalog[productCount].stockQty = stock;
+                productCount++;
+                printf("Product added to catalog.\n");
+                break;
+
+            case 2:
+                if (productCount == 0)
+                {
+                    printf("\nNo products yet. Use option 1 to add products.\n");
+                    break;
+                }
+                printf("\nCode\tName\tPrice\tStock\n");
+                printf("-------------------------------\n");
+                for (i = 0; i < productCount; i++)
+                {
+                    printf("%d\t\t%s\t\t%.2f\t\t%d\n", catalog[i].code, catalog[i].name,
+                           catalog[i].unitPrice, catalog[i].stockQty);
+                }
+                break;
+
+            case 3:
+                printf("Enter product code: ");
+                scanf("%d", &code);
+                p = -1;
+                for (i = 0; i < productCount; i++)
+                {
+                    if (catalog[i].code == code)
+                    {
+                        p = i;
+                    }
+                }
+                if (p == -1)
+                {
+                    printf("Product not found.\n");
+                    break;
+                }
+
+                printf("Enter quantity: ");
+                scanf("%d", &qty);
+                if (qty <= 0)
+                {
+                    printf("Invalid quantity! Must be greater than 0.\n");
+                    break;
+                }
+
+                inCart = 0;
+                for (i = 0; i < cartCount; i++)
+                {
+                    if (cart[i].code == code)
+                    {
+                        inCart = inCart + cart[i].qty;
+                    }
+                }
+                if (qty + inCart > catalog[p].stockQty)
+                {
+                    printf("Not enough stock! Available: %d\n", catalog[p].stockQty);
+                    break;
+                }
+                if (cartCount == 50)
+                {
+                    printf("Cart is full.\n");
+                    break;
+                }
+                cart[cartCount].code = code;
+                strcpy(cart[cartCount].name, catalog[p].name);
+                cart[cartCount].qty = qty;
+                cart[cartCount].lineTotal = qty * catalog[p].unitPrice;
+                cartCount++;
+                printf("Item added to cart.\n");
+                break;
+
+            case 4:
+                if (cartCount == 0)
+                {
+                    printf("\nCart is empty.\n");
+                    break;
+                }
+                printf("\nCode\tName\tQty\tTotal\n");
+                printf("-------------------------------\n");
+                for (i = 0; i < cartCount; i++)
+                {
+                    printf("%d\t%s\t%d\t%.2f\n", cart[i].code, cart[i].name,
+                           cart[i].qty, cart[i].lineTotal);
+                }
+                break;
+
+            case 5:
+                if (cartCount == 0)
+                {
+                    printf("\nCart is empty. Nothing to bill.\n");
+                    break;
+                }
+                subtotal = 0;
+                discount = 0;
+                for (i = 0; i < cartCount; i++)
+                {
+                    subtotal = subtotal + cart[i].lineTotal;
+                }
+                if (subtotal > 1000)
+                    discount = subtotal * 0.10;
+                else if (subtotal > 500)
+                    discount = subtotal * 0.05;
+                
+                tax = (subtotal - discount) * 0.05;
+                total = subtotal - discount + tax;
+
+                printf("\n=========== RECEIPT ===========\n");
+                printf("Item\tQty\tPrice\tount\n");
+                printf("-------------------------------\n");
+                for (i = 0; i < cartCount; i++)
+                {
+                    printf("%s\t%d\t%.2f\t%.2f\n", cart[i].name, cart[i].qty,
+                           cart[i].lineTotal / cart[i].qty, cart[i].lineTotal);
+                }
+                printf("-------------------------------\n");
+                printf("Subtotal: %.2f\n", subtotal);
+                printf("Discount: %.2f\n", discount);
+                printf("Tax: %.2f\n", tax);
+                printf("Final Payable: %.2f\n", total);
+                printf("===============================\n");
+
+                printf("Confirm checkout? (y/n): ");
+                scanf(" %c", &confirm);
+                if (confirm == 'y' || confirm == 'Y')
+                {
+                    for (i = 0; i < cartCount; i++)
+                    {
+                        for (p = 0; p < productCount; p++)
+                        {
+                            if (catalog[p].code == cart[i].code)
+                            {
+                                catalog[p].stockQty = catalog[p].stockQty - cart[i].qty;
+                            }
+                        }
+                    }
+                    cartCount = 0;
+                    printf("Thank you! Bill paid and stock updated.\n");
+                }
+                else
+                    printf("Checkout cancelled. Stock not changed.\n");
+                break;
+
+            case 6:
+                printf("Goodbye!\n");
+                break;
+            default:
+                printf("Invalid choice!\n");
+        }
+    } while (choice != 6);
+
+    return 0;
+}
